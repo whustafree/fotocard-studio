@@ -16,9 +16,11 @@ describe('unidades', () => {
     expect(mmToPx(86, 300)).toBe(1016)
   })
 
-  it('invierte px→mm dentro de 0.01 mm', () => {
+  it('invierte px→mm dentro de medio píxel a 300 DPI (≈0.042 mm)', () => {
+    // mmToPx redondea a píxeles enteros: 1 px = 25.4/300 ≈ 0.0847 mm,
+    // por lo que el error máximo de ida y vuelta es medio píxel.
     for (const mm of [10, 54, 86, 210, 297]) {
-      expect(Math.abs(pxToMm(mmToPx(mm, 300), 300) - mm)).toBeLessThan(0.01)
+      expect(Math.abs(pxToMm(mmToPx(mm, 300), 300) - mm)).toBeLessThan(0.05)
     }
   })
 
