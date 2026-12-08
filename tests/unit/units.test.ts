@@ -4,6 +4,7 @@ import {
   LETTER_MM,
   mmToPt,
   mmToPx,
+  ptToMm,
   pxToMm,
 } from '../../src/core/units'
 
@@ -32,5 +33,10 @@ describe('unidades', () => {
   it('convierte Letter a puntos exactos', () => {
     expect(mmToPt(LETTER_MM.width)).toBeCloseTo(612, 3)
     expect(mmToPt(LETTER_MM.height)).toBeCloseTo(792, 3)
+  })
+
+  it('convierte puntos a mm (inverso de mmToPt)', () => {
+    expect(ptToMm(72)).toBeCloseTo(25.4, 9)
+    expect(ptToMm(mmToPt(54))).toBeCloseTo(54, 9)
   })
 })

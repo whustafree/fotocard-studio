@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
+    "e2e": "playwright test",
     "calibracion": "tsx scripts/calibracion.ts",
     "atlas": "tsx scripts/atlas.ts"
   },

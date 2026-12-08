@@ -62,5 +62,7 @@ describe('capas', () => {
     expect(updateLayerById([a], 'no-existe', { opacity: 0 })).toEqual([a])
     expect(moveLayer([a], 'no-existe', 'up')).toEqual([a])
     expect(removeLayer([a], 'no-existe')).toEqual([a])
+    expect(toggleLayerVisibility([a], 'no-existe')).toEqual([a])
+    expect(toggleLayerLock([a], 'no-existe')).toEqual([a])
   })
 })

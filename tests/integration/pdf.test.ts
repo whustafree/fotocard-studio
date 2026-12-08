@@ -40,4 +40,29 @@ describe('exportación PDF', () => {
     const doc = await PDFDocument.load(bytes)
     expect(doc.getPageCount()).toBe(2)
   })
+
+  it('incrusta imágenes reales y espeja el reverso cuando corresponde', async () => {
+    // PNG 1×1 válido
+    const TINY_PNG = Uint8Array.from(
+      atob(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      ),
+      (c) => c.charCodeAt(0),
+    )
+    const assets = new Map([
+      ['front-0', { bytes: TINY_PNG, mime: 'image/png' as const }],
+      ['back-0', { bytes: TINY_PNG, mime: 'image/png' as const }],
+    ])
+    const bytes = await productionPdf({
+      layout: defaultLayout(A4_MM),
+      mode: defaultDuplexMode('short'),
+      offset: { dx: 0.5, dy: 0.5 },
+      cardFlip: 'horizontal',
+      cards: [{ frontAssetId: 'front-0', backAssetId: 'back-0' }],
+      assets,
+    })
+    const doc = await PDFDocument.load(bytes)
+    expect(doc.getPageCount()).toBe(2)
+    expect(bytes.length).toBeGreaterThan(TINY_PNG.length)
+  })
 })

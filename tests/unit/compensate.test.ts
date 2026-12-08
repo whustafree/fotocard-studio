@@ -74,4 +74,23 @@ describe('compensación del reverso', () => {
     expect(physical.x).toBeCloseTo(10 + (54 - 10), 6)
     expect(physical.y).toBeCloseTo(10 + 43, 6)
   })
+
+  it('gira el arte en vertical cuando la tarjeta se voltea como calendario', () => {
+    const mode = defaultDuplexMode('short')
+    const t = cardFaceTransform({
+      face: 'back',
+      cellOrigin: { x: 0, y: 0 },
+      frameSize: { width: 60, height: 92 },
+      cardFlip: 'vertical',
+      mode,
+      sheet: A4,
+      offset: { dx: 0, dy: 0 },
+    })
+    const physical = sheetPointForPrinterPoint(apply(t, { x: 0, y: 0 }), mode, A4, {
+      dx: 0,
+      dy: 0,
+    })
+    expect(physical.x).toBeCloseTo(0, 6)
+    expect(physical.y).toBeCloseTo(92, 6)
+  })
 })

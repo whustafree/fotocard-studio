@@ -108,4 +108,28 @@ describe('comandos de dibujo', () => {
     expect(countLines(pages.front.commands)).toBe(6 * 8)
     expect(countLines(pages.back.commands)).toBe(6 * 8)
   })
+
+  it('deja celdas vacías si no hay tarjetas', () => {
+    const pages = productionPages({
+      layout: defaultLayout(A4_MM),
+      mode: defaultDuplexMode('long'),
+      offset: EPS,
+      cardFlip: 'horizontal',
+      cards: [],
+    })
+    expect(images(pages.front.commands)).toHaveLength(0)
+    expect(images(pages.back.commands)).toHaveLength(0)
+  })
+
+  it('omite las marcas de corte si están desactivadas', () => {
+    const pages = productionPages({
+      layout: { ...defaultLayout(A4_MM), cropMarks: false },
+      mode: defaultDuplexMode('long'),
+      offset: EPS,
+      cardFlip: 'horizontal',
+      cards: [],
+    })
+    expect(pages.front.commands.filter((c) => c.kind === 'line')).toHaveLength(0)
+    expect(pages.back.commands.filter((c) => c.kind === 'line')).toHaveLength(0)
+  })
 })

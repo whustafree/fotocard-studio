@@ -71,4 +71,31 @@ describe('medición del desplazamiento', () => {
     expect(() => validateOffset({ dx: NaN, dy: 0 })).toThrow()
     expect(() => validateOffset({ dx: 0, dy: Infinity })).toThrow()
   })
+
+  it('acepta desplazamientos dentro del límite', () => {
+    expect(() => validateOffset({ dx: 15, dy: -15 })).not.toThrow()
+  })
+
+  it('lanza si no hay mediciones', () => {
+    expect(() => measureOffset([])).toThrow(/mediciones/)
+  })
+
+  it('rechaza mediciones no finitas indicando la cruz', () => {
+    expect(() => measureOffset([{ id: 'c7', dx: NaN, dy: 0 }])).toThrow(/c7/)
+  })
+
+  it('calcula la mediana con un número par de mediciones', () => {
+    const m = measureOffset([
+      { id: 'a', dx: 0, dy: 0 },
+      { id: 'b', dx: 1, dy: 2 },
+    ])
+    expect(m.dx).toBeCloseTo(0.5, 9)
+    expect(m.dy).toBeCloseTo(1, 9)
+  })
+
+  it('respeta un umbral de deriva personalizado', () => {
+    const perCross = [0, 0.3, 0.6].map((dx, i) => ({ id: `c${i}`, dx, dy: 0 }))
+    expect(measureOffset(perCross, { driftThresholdMm: 0.2 }).driftWarning).toBe(true)
+    expect(measureOffset(perCross, { driftThresholdMm: 1 }).driftWarning).toBe(false)
+  })
 })
