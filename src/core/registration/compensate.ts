@@ -48,20 +48,21 @@ export function sheetPointForPrinterPoint(
   return { x: p.x + offset.dx, y: p.y + offset.dy }
 }
 
-/** Giro del arte del reverso dentro de la celda de la tarjeta. */
-export function cardFlipTransform(cardSize: SizeMm, flip: CardFlip): Affine {
+/** Giro del arte del reverso dentro de su marco de contenido. */
+export function cardFlipTransform(frameSize: SizeMm, flip: CardFlip): Affine {
   switch (flip) {
     case 'horizontal':
-      return compose(translate(cardSize.width, 0), scale(-1, 1))
+      return compose(translate(frameSize.width, 0), scale(-1, 1))
     case 'vertical':
-      return compose(translate(0, cardSize.height), scale(1, -1))
+      return compose(translate(0, frameSize.height), scale(1, -1))
   }
 }
 
 export interface CardFaceParams {
   face: 'front' | 'back'
   cellOrigin: PointMm
-  cardSize: SizeMm
+  /** Tamaño del marco local del contenido (arte con sangrado, o corte si no hay). */
+  frameSize: SizeMm
   cardFlip: CardFlip
   mode: DuplexMode
   sheet: SizeMm
@@ -84,6 +85,6 @@ export function cardFaceTransform(params: CardFaceParams): Affine {
     translate(k.x, k.y),
     mirrorSheet(params.mode, params.sheet),
     place,
-    cardFlipTransform(params.cardSize, params.cardFlip),
+    cardFlipTransform(params.frameSize, params.cardFlip),
   )
 }

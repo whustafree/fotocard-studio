@@ -54,7 +54,7 @@ describe('compensación del reverso', () => {
     const mode = defaultDuplexMode('long')
     const params = {
       cellOrigin: { x: 10, y: 10 },
-      cardSize: { width: 54, height: 86 },
+      frameSize: { width: 54, height: 86 },
       cardFlip: 'horizontal' as const,
       mode,
       sheet: A4,
