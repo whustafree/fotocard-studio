@@ -25,10 +25,11 @@ function createWindow() {
   }
 }
 
-ipcMain.handle('save-pdf', async (_event, { defaultName, bytes }) => {
+ipcMain.handle('save-file', async (_event, { defaultName, bytes }) => {
+  const extension = path.extname(defaultName).replace('.', '') || 'bin'
   const { canceled, filePath } = await dialog.showSaveDialog({
     defaultPath: defaultName,
-    filters: [{ name: 'PDF', extensions: ['pdf'] }],
+    filters: [{ name: extension.toUpperCase(), extensions: [extension] }],
   })
   if (canceled || !filePath) return null
   await fs.writeFile(filePath, Buffer.from(bytes))

@@ -2,6 +2,6 @@
 
 interface Window {
   fotocard?: {
-    savePdf: (defaultName: string, bytes: Uint8Array) => Promise<string | null>
+    saveFile: (defaultName: string, bytes: Uint8Array) => Promise<string | null>
   }
 }

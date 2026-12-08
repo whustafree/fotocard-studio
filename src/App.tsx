@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { CalibrationPage } from './pages/CalibrationPage'
+import { EditorPage } from './pages/EditorPage'
 import { SheetPage } from './pages/SheetPage'
 import type { CardFlip, OffsetMm } from './core/registration/compensate'
 import type { RefeedEdge } from './core/registration/duplex'
 
-type Tab = 'calibracion' | 'hoja'
+type Tab = 'calibracion' | 'editor' | 'hoja'
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('calibracion')
@@ -31,6 +32,13 @@ export default function App() {
           </button>
           <button
             type="button"
+            className={tab === 'editor' ? 'tab active' : 'tab'}
+            onClick={() => setTab('editor')}
+          >
+            Editor
+          </button>
+          <button
+            type="button"
             className={tab === 'hoja' ? 'tab active' : 'tab'}
             onClick={() => setTab('hoja')}
           >
@@ -39,14 +47,16 @@ export default function App() {
         </nav>
       </header>
       <main>
-        {tab === 'calibracion' ? (
+        {tab === 'calibracion' && (
           <CalibrationPage
             edge={edge}
             onEdgeChange={setEdge}
             offset={offset}
             onOffsetChange={setOffset}
           />
-        ) : (
+        )}
+        {tab === 'editor' && <EditorPage />}
+        {tab === 'hoja' && (
           <SheetPage
             edge={edge}
             offset={offset}
