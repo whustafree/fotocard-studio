@@ -1,6 +1,11 @@
 import {
   PDFDocument,
   StandardFonts,
+  clip,
+  closePath,
+  endPath,
+  lineTo,
+  moveTo,
   popGraphicsState,
   pushGraphicsState,
   rgb,
@@ -11,11 +16,13 @@ import {
   type PDFPage,
 } from 'pdf-lib'
 import type { SizeMm } from '../model/types'
+import { fitRect } from '../geometry/fit'
 import { mmToPt } from '../units'
 import type { DuplexMode } from '../registration/duplex'
 import type { CalibrationOffset } from '../registration/calibration'
 import type { CardFlip, OffsetMm } from '../registration/compensate'
 import type { SheetLayout } from '../layout/types'
+import type { ImageFit } from '../geometry/fit'
 import {
   calibrationPages,
   productionPages,
@@ -90,17 +97,46 @@ async function drawImageCommand(
   const w = mmToPt(cmd.rect.width)
   const h = mmToPt(cmd.rect.height)
 
+  // Ajuste sin deformar: la imagen conserva su proporción dentro del marco.
+  const fit = fitRect(
+    { width: cmd.rect.width, height: cmd.rect.height },
+    image.width / image.height,
+    cmd.fit,
+  )
+  const dx = mmToPt(fit.x)
+  const dy = mmToPt(fit.y)
+  const dw = mmToPt(fit.width)
+  const dh = mmToPt(fit.height)
+
+  if (cmd.fit === 'cover') {
+    // Recorta el sobrante al marco de la celda.
+    ctx.page.pushOperators(
+      pushGraphicsState(),
+      moveTo(x, y),
+      lineTo(x + w, y),
+      lineTo(x + w, y + h),
+      lineTo(x, y + h),
+      closePath(),
+      clip(),
+      endPath(),
+    )
+  }
+
   if (cmd.flipH || cmd.flipV) {
     ctx.page.pushOperators(
       pushGraphicsState(),
       translate(cmd.flipH ? x + w : x, cmd.flipV ? y + h : y),
       scale(cmd.flipH ? -1 : 1, cmd.flipV ? -1 : 1),
     )
-    ctx.page.drawImage(image, { x: 0, y: 0, width: w, height: h })
+    ctx.page.drawImage(image, { x: dx, y: dy, width: dw, height: dh })
     ctx.page.pushOperators(popGraphicsState())
-    return
+  } else {
+    ctx.page.drawImage(image, { x: x + dx, y: y + dy, width: dw, height: dh })
   }
-  ctx.page.drawImage(image, { x, y, width: w, height: h })
+
+  if (cmd.fit === 'cover') {
+    ctx.page.pushOperators(popGraphicsState())
+  }
 }
 
 async function drawCommand(ctx: PdfContext, cmd: DrawCommand): Promise<void> {
@@ -203,6 +239,7 @@ export interface ProductionPdfParams {
   cardFlip: CardFlip
   cards: ProductionCard[]
   assets: AssetMap
+  imageFit?: ImageFit
 }
 
 export async function productionPdf(params: ProductionPdfParams): Promise<Uint8Array> {

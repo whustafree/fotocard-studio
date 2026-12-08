@@ -12,6 +12,7 @@ import {
   Transformer,
 } from 'react-konva'
 import type { ImageLayer, Layer, ShapeLayer, TextLayer } from '../../core/model/layers'
+import { coverRect } from '../../core/geometry/fit'
 
 /** Escala de pantalla: 6 px por mm (el arte mide 60×92 mm). */
 export const MM_TO_PX = 6
@@ -51,6 +52,24 @@ function useImage(url: string | undefined): HTMLImageElement | null {
     }
   }, [url])
   return image
+}
+
+/** Región de la imagen original que debe verse para cubrir el marco sin deformar. */
+function coverCrop(
+  image: HTMLImageElement,
+  frame: { width: number; height: number },
+): { x: number; y: number; width: number; height: number } {
+  const imgW = image.naturalWidth || image.width
+  const imgH = image.naturalHeight || image.height
+  if (imgW <= 0 || imgH <= 0) return { x: 0, y: 0, width: 1, height: 1 }
+  const cover = coverRect(frame, imgW / imgH)
+  const scale = imgW / cover.width
+  return {
+    x: -cover.x * scale,
+    y: -cover.y * scale,
+    width: frame.width * scale,
+    height: frame.height * scale,
+  }
 }
 
 function ImageNode({
@@ -97,11 +116,14 @@ function ImageNode({
   }, [image, layer.filters])
 
   const frame = layer.frame
+  const crop =
+    image && frame.width > 0 && frame.height > 0 ? coverCrop(image, frame) : undefined
   return (
     <KonvaImage
       ref={nodeRef}
       id={`layer-${layer.id}`}
       image={image ?? undefined}
+      {...(crop ? { crop } : {})}
       x={frame.x * MM_TO_PX}
       y={frame.y * MM_TO_PX}
       width={frame.width * MM_TO_PX}

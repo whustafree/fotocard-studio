@@ -3,6 +3,7 @@ import { SheetSvg } from '../components/sheet/SheetSvg'
 import { NumberField } from '../components/ui/NumberField'
 import { productionPages, type DrawPage } from '../core/export/drawCommands'
 import { productionPdf, type PdfAsset } from '../core/export/pdf'
+import type { ImageFit } from '../core/geometry/fit'
 import { computeCells } from '../core/layout/computeCells'
 import { defaultLayout } from '../core/layout/defaults'
 import type { Cell, SheetLayout } from '../core/layout/types'
@@ -31,6 +32,8 @@ export function SheetPage({ edge, offset, cardFlip, onCardFlipChange }: SheetPag
   const [fronts, setFronts] = useState<Map<number, LoadedAsset>>(new Map())
   const [backs, setBacks] = useState<Map<number, LoadedAsset>>(new Map())
   const [face, setFace] = useState<FaceView>('overlay')
+  const [imageFit, setImageFit] = useState<ImageFit>('cover')
+  const [realSize, setRealSize] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [savedPath, setSavedPath] = useState<string | null>(null)
@@ -53,7 +56,14 @@ export function SheetPage({ edge, offset, cardFlip, onCardFlipChange }: SheetPag
   let pages: DrawPage[] = []
   if (!layoutError) {
     try {
-      const { front, back } = productionPages({ layout, mode, offset, cardFlip, cards })
+      const { front, back } = productionPages({
+        layout,
+        mode,
+        offset,
+        cardFlip,
+        cards,
+        imageFit,
+      })
       pages = [front, back]
     } catch (e) {
       layoutError = messageOf(e)
@@ -99,7 +109,7 @@ export function SheetPage({ edge, offset, cardFlip, onCardFlipChange }: SheetPag
       const assets = new Map<string, PdfAsset>()
       fronts.forEach((a, i) => assets.set(`front-${i}`, { bytes: a.bytes, mime: a.mime }))
       backs.forEach((a, i) => assets.set(`back-${i}`, { bytes: a.bytes, mime: a.mime }))
-      const bytes = await productionPdf({ layout, mode, offset, cardFlip, cards, assets })
+      const bytes = await productionPdf({ layout, mode, offset, cardFlip, cards, assets, imageFit })
       setSavedPath(await saveBytes('atlas-fotocards.pdf', bytes))
       setError(null)
     } catch (e) {
@@ -135,6 +145,17 @@ export function SheetPage({ edge, offset, cardFlip, onCardFlipChange }: SheetPag
             onChange={(safeInset) => update({ safeInset })}
             min={0}
           />
+          <label className="number-field">
+            <span className="number-field-label">Ajuste de imagen</span>
+            <select
+              value={imageFit}
+              onChange={(e) => setImageFit(e.target.value as ImageFit)}
+            >
+              <option value="cover">Cubrir (recorta, no deforma)</option>
+              <option value="contain">Contener (puede dejar franjas)</option>
+              <option value="stretch">Estirar (deforma)</option>
+            </select>
+          </label>
           <label className="checkbox-field">
             <input
               type="checkbox"
@@ -193,17 +214,27 @@ export function SheetPage({ edge, offset, cardFlip, onCardFlipChange }: SheetPag
       <section className="panel preview-panel">
         <div className="preview-header">
           <h2>Vista previa</h2>
-          <div className="segmented" role="group" aria-label="Cara a mostrar">
-            {(['front', 'back', 'overlay'] as FaceView[]).map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={face === value ? 'active' : ''}
-                onClick={() => setFace(value)}
-              >
-                {value === 'front' ? 'Frente' : value === 'back' ? 'Reverso' : 'Superponer'}
-              </button>
-            ))}
+          <div className="preview-controls">
+            <div className="segmented" role="group" aria-label="Cara a mostrar">
+              {(['front', 'back', 'overlay'] as FaceView[]).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={face === value ? 'active' : ''}
+                  onClick={() => setFace(value)}
+                >
+                  {value === 'front' ? 'Frente' : value === 'back' ? 'Reverso' : 'Superponer'}
+                </button>
+              ))}
+            </div>
+            <label className="checkbox-field inline">
+              <input
+                type="checkbox"
+                checked={realSize}
+                onChange={(e) => setRealSize(e.target.checked)}
+              />
+              Tamaño real
+            </label>
           </div>
         </div>
         <SheetSvg
@@ -211,6 +242,7 @@ export function SheetPage({ edge, offset, cardFlip, onCardFlipChange }: SheetPag
           pages={visiblePages}
           assetUrls={assetUrls}
           label="Hoja de impresión"
+          realSize={realSize}
         />
         <div className="actions">
           <button type="button" className="primary" onClick={handleExport} disabled={saving || Boolean(layoutError)}>

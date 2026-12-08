@@ -6,7 +6,12 @@ interface SheetSvgProps {
   pages: DrawPage[]
   assetUrls: ReadonlyMap<string, string>
   label: string
+  /** Muestra la hoja a tamaño real (96 px por pulgada) con scroll. */
+  realSize?: boolean
 }
+
+/** px CSS por mm a 96 DPI (tamaño físico real en pantalla estándar). */
+const PX_PER_MM_96DPI = 96 / 25.4
 
 function Command({
   cmd,
@@ -107,6 +112,8 @@ function Command({
       const t = `translate(${cmd.rect.x + (cmd.flipH ? cmd.rect.width : 0)}, ${
         cmd.rect.y + (cmd.flipV ? cmd.rect.height : 0)
       }) scale(${cmd.flipH ? -1 : 1}, ${cmd.flipV ? -1 : 1})`
+      const preserveAspectRatio =
+        cmd.fit === 'cover' ? 'xMidYMid slice' : cmd.fit === 'contain' ? 'xMidYMid meet' : 'none'
       return (
         <image
           href={url}
@@ -115,7 +122,7 @@ function Command({
           width={cmd.rect.width}
           height={cmd.rect.height}
           transform={t}
-          preserveAspectRatio="xMidYMid slice"
+          preserveAspectRatio={preserveAspectRatio}
         />
       )
     }
@@ -123,22 +130,34 @@ function Command({
 }
 
 /** Vista previa SVG en milímetros, idéntica a lo que se exporta al PDF. */
-export function SheetSvg({ sheet, pages, assetUrls, label }: SheetSvgProps) {
+export function SheetSvg({ sheet, pages, assetUrls, label, realSize = false }: SheetSvgProps) {
   return (
-    <svg
-      className="sheet-svg"
-      viewBox={`0 0 ${sheet.width} ${sheet.height}`}
-      role="img"
-      aria-label={label}
-    >
-      <rect x={0} y={0} width={sheet.width} height={sheet.height} fill="#ffffff" />
-      {pages.map((page, pi) => (
-        <g key={page.label} opacity={pages.length > 1 && pi > 0 ? 0.55 : 1}>
-          {page.commands.map((cmd, ci) => (
-            <Command key={`${pi}-${ci}`} cmd={cmd} assetUrls={assetUrls} />
+    <figure className="sheet-figure">
+      <div className={realSize ? 'sheet-scroll' : 'sheet-frame'}>
+        <svg
+          className="sheet-svg"
+          viewBox={`0 0 ${sheet.width} ${sheet.height}`}
+          role="img"
+          aria-label={label}
+          style={{
+            aspectRatio: `${sheet.width} / ${sheet.height}`,
+            width: realSize ? `${sheet.width * PX_PER_MM_96DPI}px` : '100%',
+            maxWidth: realSize ? 'none' : `calc(72vh * ${sheet.width / sheet.height})`,
+          }}
+        >
+          <rect x={0} y={0} width={sheet.width} height={sheet.height} fill="#ffffff" />
+          {pages.map((page, pi) => (
+            <g key={page.label} opacity={pages.length > 1 && pi > 0 ? 0.55 : 1}>
+              {page.commands.map((cmd, ci) => (
+                <Command key={`${pi}-${ci}`} cmd={cmd} assetUrls={assetUrls} />
+              ))}
+            </g>
           ))}
-        </g>
-      ))}
-    </svg>
+        </svg>
+      </div>
+      <figcaption className="sheet-caption">
+        {label} · {sheet.width} × {sheet.height} mm{realSize ? ' · tamaño real' : ''}
+      </figcaption>
+    </figure>
   )
 }

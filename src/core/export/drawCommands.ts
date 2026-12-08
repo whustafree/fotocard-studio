@@ -1,4 +1,5 @@
 import { apply } from '../geometry/affine'
+import type { ImageFit } from '../geometry/fit'
 import type { PointMm, RectMm, SizeMm } from '../model/types'
 import type { LineSegment, SheetLayout } from '../layout/types'
 import { computeCells } from '../layout/computeCells'
@@ -25,7 +26,14 @@ export type DrawCommand =
       anchor?: 'start' | 'middle'
     }
   | { kind: 'ruler'; start: PointMm; lengthMm: number; widthMm: number }
-  | { kind: 'image'; assetId: string; rect: RectMm; flipH: boolean; flipV: boolean }
+  | {
+      kind: 'image'
+      assetId: string
+      rect: RectMm
+      flipH: boolean
+      flipV: boolean
+      fit: ImageFit
+    }
 
 export interface DrawPage {
   label: string
@@ -109,11 +117,14 @@ export interface ProductionParams {
   offset: OffsetMm
   cardFlip: CardFlip
   cards: ProductionCard[]
+  /** Cómo encaja cada imagen en su celda. Por defecto «cover» (recorta sin deformar). */
+  imageFit?: ImageFit
 }
 
 /** Dos páginas de producción (frente/reverso) con las tarjetas en las mismas celdas. */
 export function productionPages(params: ProductionParams): { front: DrawPage; back: DrawPage } {
   const { layout, mode, offset, cardFlip, cards } = params
+  const imageFit = params.imageFit ?? 'cover'
   const sheet = layout.sheet
   const cells = computeCells(layout)
   const { sx, sy } = linearPart(mode)
@@ -129,7 +140,14 @@ export function productionPages(params: ProductionParams): { front: DrawPage; ba
   cells.forEach((cell, i) => {
     const card = cards[i]
     if (card?.frontAssetId) {
-      front.push({ kind: 'image', assetId: card.frontAssetId, rect: cell.art, flipH: false, flipV: false })
+      front.push({
+        kind: 'image',
+        assetId: card.frontAssetId,
+        rect: cell.art,
+        flipH: false,
+        flipV: false,
+        fit: imageFit,
+      })
     }
     if (card?.backAssetId) {
       const t = cardFaceTransform({
@@ -145,7 +163,14 @@ export function productionPages(params: ProductionParams): { front: DrawPage; ba
         apply(t, { x: 0, y: 0 }),
         apply(t, { x: cell.art.width, y: cell.art.height }),
       )
-      back.push({ kind: 'image', assetId: card.backAssetId, rect, flipH: rasterFlipH, flipV: rasterFlipV })
+      back.push({
+        kind: 'image',
+        assetId: card.backAssetId,
+        rect,
+        flipH: rasterFlipH,
+        flipV: rasterFlipV,
+        fit: imageFit,
+      })
     }
 
     if (layout.cropMarks) {

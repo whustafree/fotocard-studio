@@ -11,6 +11,7 @@ test('la app carga y navega entre secciones', async ({ page }) => {
   await page.getByRole('button', { name: 'Hoja de impresión' }).click()
   await expect(page.getByRole('heading', { name: 'Configuración de la hoja' })).toBeVisible()
   await expect(page.getByText('6 tarjeta(s) por hoja')).toBeVisible()
+  await expect(page.getByText('Hoja de impresión · 210 × 297 mm')).toBeVisible()
 })
 
 test('la calibración compensa el reverso según el borde de re-alimentación', async ({ page }) => {

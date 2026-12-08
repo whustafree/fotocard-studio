@@ -291,13 +291,51 @@ button.link {
   font-weight: 600;
 }
 
-.sheet-svg {
-  width: 100%;
-  height: auto;
-  max-height: 72vh;
-  background: #ffffff;
+.sheet-figure {
+  margin: 0;
+}
+
+.sheet-frame {
+  display: flex;
+  justify-content: center;
+}
+
+.sheet-scroll {
+  overflow: auto;
+  max-height: 75vh;
+  display: flex;
+  justify-content: center;
+  background: #0b0d10;
   border-radius: 8px;
+  padding: 8px;
+}
+
+.sheet-svg {
   display: block;
+  height: auto;
+  background: #ffffff;
+  border-radius: 3px;
+  box-shadow:
+    0 10px 36px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.sheet-caption {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+.preview-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.checkbox-field.inline {
+  padding-top: 0;
 }
 
 .card-list {
