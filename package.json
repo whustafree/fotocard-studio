@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Editor e impresión de fotocards K-pop con calibración de doble cara",
+  "author": "FotoCard Studio",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -15,7 +16,32 @@
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
     "calibracion": "tsx scripts/calibracion.ts",
-    "atlas": "tsx scripts/atlas.ts"
+    "atlas": "tsx scripts/atlas.ts",
+    "dist": "npm run build && electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "com.fotocardstudio.app",
+    "productName": "FotoCard Studio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/renderer/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "FotoCard Studio"
+    },
+    "portable": {
+      "artifactName": "FotoCardStudio-portable-${version}.exe"
+    }
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
@@ -24,6 +50,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
     "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
